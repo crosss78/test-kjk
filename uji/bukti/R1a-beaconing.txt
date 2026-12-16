@@ -1,0 +1,32 @@
+### [2026-12-16T21:40:10Z] $ TZ=Asia/Jakarta date '+%F %T WIB'; date -u '+%F %T UTC'
+2026-12-17 04:40:10 WIB
+2026-12-16 21:40:10 UTC
+[rc=0 selesai 2026-12-16T21:40:10Z]
+
+### [2026-12-16T21:40:10Z] $ sudo ~/fpk-uji/scenarios/beaconing.sh --host office
+== T-POL02-20261216T214010Z  (beaconing, harapan alert POL-02 dari office 192.168.10.50) mulai 2026-12-16T21:40:10Z
+beacon 1/12  21:40:10  http=200
+beacon 2/12  21:40:20  http=200
+beacon 3/12  21:40:30  http=200
+beacon 4/12  21:40:40  http=200
+beacon 5/12  21:40:50  http=200
+beacon 6/12  21:41:00  http=200
+beacon 7/12  21:41:10  http=200
+beacon 8/12  21:41:20  http=200
+beacon 9/12  21:41:30  http=200
+beacon 10/12  21:41:40  http=200
+beacon 11/12  21:41:51  http=200
+beacon 12/12  21:42:01  http=200
+koneksi berhasil: 12/12
+== T-POL02-20261216T214010Z selesai (done) 2026-12-16T21:42:01Z. Baris conn.log/dns.log muncul +-30 dtk setelah koneksi ditutup.
+[rc=0 selesai 2026-12-16T21:42:01Z]
+
+### [2026-12-16T21:42:06Z] $ uji/tools/ekspor-alert.sh 2026-12-16T21:40:00Z now /tmp/claude-1000/s/018274717800/scratchpad/r1a.jsonl >/dev/null; jq -c '{id,ts,policy_id,severity,src_ip,dst_ip,score,m:.evidence.metrics,triage:.triage.decision,prio:.triage.priority,ti:.ti.match}' /tmp/claude-1000/s/018274717800/scratchpad/r1a.jsonl
+{"id":"a-20261216-b3aae786","ts":"2026-12-16T21:40:30Z","policy_id":"POL-06","severity":"high","src_ip":"192.168.10.50","dst_ip":"203.0.113.66","score":85,"m":{"connections":3,"dst_ports":[80],"feed":"lab-local","indicator":"203.0.113.66"},"triage":"TP","prio":"P1","ti":true}
+[rc=0 selesai 2026-12-16T21:42:06Z]
+
+### [2026-12-16T21:42:55Z] $ uji/tools/ekspor-alert.sh 2026-12-16T21:40:00Z now /tmp/claude-1000/s/018274717800/scratchpad/r1a.jsonl >/dev/null; jq -c '{id,ts,policy_id,severity,src_ip,dst_ip,score,m:.evidence.metrics,triage:.triage.decision,prio:.triage.priority,ti:.ti.match}' /tmp/claude-1000/s/018274717800/scratchpad/r1a.jsonl
+{"id":"a-20261216-b3aae786","ts":"2026-12-16T21:40:30Z","policy_id":"POL-06","severity":"high","src_ip":"192.168.10.50","dst_ip":"203.0.113.66","score":85,"m":{"connections":3,"dst_ports":[80],"feed":"lab-local","indicator":"203.0.113.66"},"triage":"TP","prio":"P1","ti":true}
+{"id":"a-20261216-1b3fada3","ts":"2026-12-16T21:42:01Z","policy_id":"POL-02","severity":"high","src_ip":"192.168.10.50","dst_ip":"203.0.113.66","score":60,"m":{"connections":12,"interval_mean_seconds":10.012,"interval_stddev_seconds":0.001,"interval_cv":0.00011,"min_interval_seconds":10.010825157165527,"max_interval_seconds":10.014991998672485,"window_seconds":900,"dst_port":80,"proto":"tcp"},"triage":"TP","prio":"P1","ti":true}
+[rc=0 selesai 2026-12-16T21:42:55Z]
+

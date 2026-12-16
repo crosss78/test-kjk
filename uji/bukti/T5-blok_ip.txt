@@ -1,0 +1,44 @@
+### [2026-12-16T20:31:44Z] $ jq -c '{id,ts,policy_id,src_ip,dst_ip,decision:.triage.decision,priority:.triage.priority}' uji/bukti/T5-alert-blok_ip.json
+{"id":"a-20261216-5b4e615a","ts":"2026-12-16T19:43:15Z","policy_id":"POL-02","src_ip":"192.168.10.50","dst_ip":"203.0.113.66","decision":"TP","priority":"P1"}
+[rc=0 selesai 2026-12-16T20:31:44Z]
+
+### [2026-12-16T20:31:44Z] $ sudo ip netns exec office curl -s -o /dev/null --max-time 5 -w 'office->203.0.113.66:80 http=%{http_code}\n' http://203.0.113.66/ || echo 'office->203.0.113.66:80 GAGAL'  # SEBELUM blokir
+office->203.0.113.66:80 http=200
+[rc=0 selesai 2026-12-16T20:31:44Z]
+
+### [2026-12-16T20:31:44Z] $ sudo nfw-respon usul uji/bukti/T5-alert-blok_ip.json
+[a-20261216-5b4e615a] POL-02 -> blok_ip 203.0.113.66
+    aturan: rtr: ip saddr/daddr 203.0.113.66 drop (dua arah)
+    setujui: nfw_respon.py setujui a-20261216-5b4e615a --oleh <nama>
+[rc=0 selesai 2026-12-16T20:31:44Z]
+
+### [2026-12-16T20:31:44Z] $ sudo nfw-respon daftar | grep a-20261216-5b4e615a
+a-20261216-5b4e615a    POL-02 proposed    blok_ip   203.0.113.66  
+[rc=0 selesai 2026-12-16T20:31:44Z]
+
+### [2026-12-16T20:31:44Z] $ sudo nfw-respon setujui a-20261216-5b4e615a --oleh sabil --durasi 10m
+terpasang: blok_ip 203.0.113.66 sampai 2026-12-16T20:41:45Z
+uji ulang: nfw_respon.py uji a-20261216-5b4e615a
+[rc=0 selesai 2026-12-16T20:31:45Z]
+
+### [2026-12-16T20:31:45Z] $ sudo nfw-respon uji a-20261216-5b4e615a
+PASS 192.168.10.50 (office) -> 203.0.113.66:80/tcp: GAGAL tersambung, paket dibuang firewall respon +4
+[rc=0 selesai 2026-12-16T20:31:49Z]
+
+### [2026-12-16T20:31:49Z] $ sudo ip netns exec office curl -s -o /dev/null --max-time 5 -w 'office->203.0.113.66:80 http=%{http_code}\n' http://203.0.113.66/ || echo 'office->203.0.113.66:80 GAGAL'  # SAAT diblok
+office->203.0.113.66:80 http=000
+office->203.0.113.66:80 GAGAL
+[rc=0 selesai 2026-12-16T20:31:54Z]
+
+### [2026-12-16T20:31:54Z] $ sudo nfw-respon cabut a-20261216-5b4e615a --oleh sabil
+dicabut: blok_ip 203.0.113.66
+[rc=0 selesai 2026-12-16T20:31:54Z]
+
+### [2026-12-16T20:31:57Z] $ sudo ip netns exec office curl -s -o /dev/null --max-time 5 -w 'office->203.0.113.66:80 http=%{http_code}\n' http://203.0.113.66/ || echo 'office->203.0.113.66:80 GAGAL'  # SETELAH dicabut
+office->203.0.113.66:80 http=200
+[rc=0 selesai 2026-12-16T20:31:57Z]
+
+### [2026-12-16T20:31:57Z] $ sudo nfw-respon daftar | grep a-20261216-5b4e615a
+a-20261216-5b4e615a    POL-02 rolled_back blok_ip   203.0.113.66  
+[rc=0 selesai 2026-12-16T20:31:57Z]
+

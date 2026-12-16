@@ -1,0 +1,16 @@
+### [2026-12-16T22:31:20Z] $ .venv/bin/python tools/validate_alerts.py --final uji/bukti/R1-alerts.jsonl
+13/13 alert lolos (mode final)
+[rc=0 selesai 2026-12-16T22:31:20Z]
+
+### [2026-12-16T22:31:20Z] $ .venv/bin/python tools/validate_alerts.py --final uji/bukti/R2-alerts.jsonl
+3/3 alert lolos (mode final)
+[rc=0 selesai 2026-12-16T22:31:20Z]
+
+### [2026-12-16T22:31:20Z] $ .venv/bin/python tools/validate_alerts.py --final uji/bukti/R4-alerts.jsonl
+16/16 alert lolos (mode final)
+[rc=0 selesai 2026-12-16T22:31:20Z]
+
+### [2026-12-16T22:31:20Z] $ jq -r 'select(.triage == null or .triage.decision == null) | .id' uji/bukti/R4-alerts.jsonl | wc -l | sed 's/^/alert tanpa triage: /'
+alert tanpa triage: 0
+[rc=0 selesai 2026-12-16T22:31:20Z]
+

@@ -1,0 +1,38 @@
+### [2026-12-16T20:33:29Z] $ curl -s -G http://10.50.0.5:3100/loki/api/v1/query_range --data-urlencode 'query={job="nfw-respon"}' --data-urlencode start=$(date -d 2026-12-16T20:31:00Z +%s)000000000 --data-urlencode end=$(date +%s)000000000 --data-urlencode limit=1000 | jq -r '.data.result[].values[][1]' | jq -r '[.ts,.peristiwa,.alert_id,.aksi,.target,.status,(.oleh//"-"),((.lolos|tostring)//"-")] | @tsv' | sort
+2026-12-16T20:31:23Z	dipasang	a-20261216-1caba44a	blok_alur	192.168.10.50 . 172.16.20.10 . tcp . 5432	applied	sabil	null
+2026-12-16T20:31:23Z	disetujui	a-20261216-1caba44a	blok_alur	192.168.10.50 . 172.16.20.10 . tcp . 5432	approved	sabil	null
+2026-12-16T20:31:23Z	diusulkan	a-20261216-1caba44a	blok_alur	192.168.10.50 . 172.16.20.10 . tcp . 5432	proposed	-	null
+2026-12-16T20:31:27Z	uji_ulang	a-20261216-1caba44a	blok_alur	192.168.10.50 . 172.16.20.10 . tcp . 5432	applied	-	true
+2026-12-16T20:31:31Z	dicabut	a-20261216-1caba44a	blok_alur	192.168.10.50 . 172.16.20.10 . tcp . 5432	rolled_back	sabil	null
+2026-12-16T20:31:44Z	diusulkan	a-20261216-5b4e615a	blok_ip	203.0.113.66	proposed	-	null
+2026-12-16T20:31:45Z	dipasang	a-20261216-5b4e615a	blok_ip	203.0.113.66	applied	sabil	null
+2026-12-16T20:31:45Z	disetujui	a-20261216-5b4e615a	blok_ip	203.0.113.66	approved	sabil	null
+2026-12-16T20:31:49Z	uji_ulang	a-20261216-5b4e615a	blok_ip	203.0.113.66	applied	-	true
+2026-12-16T20:31:54Z	dicabut	a-20261216-5b4e615a	blok_ip	203.0.113.66	rolled_back	sabil	null
+2026-12-16T20:32:02Z	dicabut	a-20261216-5a0d38f1	sinkhole	evil.test	rolled_back	sabil	null
+2026-12-16T20:32:02Z	dipasang	a-20261216-5a0d38f1	sinkhole	evil.test	applied	sabil	null
+2026-12-16T20:32:02Z	disetujui	a-20261216-5a0d38f1	sinkhole	evil.test	approved	sabil	null
+2026-12-16T20:32:02Z	diusulkan	a-20261216-5a0d38f1	sinkhole	evil.test	proposed	-	null
+2026-12-16T20:32:02Z	uji_ulang	a-20261216-5a0d38f1	sinkhole	evil.test	applied	-	true
+2026-12-16T20:32:48Z	dipasang	a-20261216-6e79ddae	karantina	02:c2:37:8c:c7:76	applied	sabil	null
+2026-12-16T20:32:48Z	disetujui	a-20261216-6e79ddae	karantina	02:c2:37:8c:c7:76	approved	sabil	null
+2026-12-16T20:32:48Z	diusulkan	a-20261216-6e79ddae	karantina	02:c2:37:8c:c7:76	proposed	-	null
+2026-12-16T20:32:51Z	uji_ulang	a-20261216-6e79ddae	karantina	02:c2:37:8c:c7:76	applied	-	true
+2026-12-16T20:32:53Z	dicabut	a-20261216-6e79ddae	karantina	02:c2:37:8c:c7:76	rolled_back	sabil	null
+[rc=0 selesai 2026-12-16T20:33:29Z]
+
+### [2026-12-16T20:33:29Z] $ sudo nfw-respon daftar
+uji-c2                 POL-02 rolled_back blok_ip   203.0.113.66  
+uji-db                 POL-05 rolled_back blok_alur 192.168.10.50 . 172.16.20.10 . tcp . 5432  
+uji-dns                POL-03 rolled_back sinkhole  evil.test  
+uji-dev                POL-04 rolled_back karantina 02:80:4f:b7:ec:28  
+lap-pol05              POL-05 rolled_back blok_alur 192.168.10.50 . 172.16.20.10 . tcp . 5432  
+a-20261216-1caba44a    POL-05 rolled_back blok_alur 192.168.10.50 . 172.16.20.10 . tcp . 5432  
+a-20261216-5b4e615a    POL-02 rolled_back blok_ip   203.0.113.66  
+a-20261216-5a0d38f1    POL-03 rolled_back sinkhole  evil.test  
+a-20261216-6e79ddae    POL-04 rolled_back karantina 02:c2:37:8c:c7:76  
+[rc=0 selesai 2026-12-16T20:33:29Z]
+
+### [2026-12-16T20:33:29Z] $ jq -r 'select(.["id.orig_h"]=="192.168.10.100" and .ts>=1797453160) | [(.ts|strftime("%H:%M:%S")), .["id.resp_h"], .proto, .conn_state, .orig_pkts, .resp_pkts, .orig_l2_addr] | @tsv' /var/log/zeek/current/conn.log  # karantina: ping dev-t5kar -> 192.168.10.1
+[rc=0 selesai 2026-12-16T20:33:29Z]
+

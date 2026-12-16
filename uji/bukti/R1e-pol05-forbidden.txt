@@ -1,0 +1,25 @@
+### [2026-12-16T21:56:12Z] $ TZ=Asia/Jakarta date '+%F %T WIB'; date -u '+%F %T UTC'; cat /etc/nfw/fw-mode
+2026-12-17 04:56:12 WIB
+2026-12-16 21:56:12 UTC
+audit
+[rc=0 selesai 2026-12-16T21:56:12Z]
+
+### [2026-12-16T21:56:12Z] $ sudo ~/fpk-uji/scenarios/pol05_forbidden.sh all
+== T-POL05-20261216T215612Z  (forbidden_flow, harapan alert POL-05 dari office 192.168.10.50) mulai 2026-12-16T21:56:12Z
+  office_to_db: TERSAMBUNG (firewall masih mode audit?)
+== T-POL05-20261216T215612Z selesai (done) 2026-12-16T21:56:12Z. Baris conn.log/dns.log muncul +-30 dtk setelah koneksi ditutup.
+== T-POL05-20261216T215614Z  (forbidden_flow, harapan alert POL-05 dari office 192.168.10.50) mulai 2026-12-16T21:56:14Z
+  office_dns_direct: TERSAMBUNG (firewall masih mode audit?)
+== T-POL05-20261216T215614Z selesai (done) 2026-12-16T21:56:14Z. Baris conn.log/dns.log muncul +-30 dtk setelah koneksi ditutup.
+== T-POL05-20261216T215616Z  (forbidden_flow, harapan alert POL-05 dari data 172.16.20.10) mulai 2026-12-16T21:56:16Z
+  data_to_internet_80: TERSAMBUNG (firewall masih mode audit?)
+== T-POL05-20261216T215616Z selesai (done) 2026-12-16T21:56:16Z. Baris conn.log/dns.log muncul +-30 dtk setelah koneksi ditutup.
+[rc=0 selesai 2026-12-16T21:56:18Z]
+
+### [2026-12-16T21:57:17Z] $ uji/tools/ekspor-alert.sh 2026-12-16T21:56:00Z now /tmp/claude-1000/s/018274717800/scratchpad/r1e.jsonl >/dev/null; jq -c '{id,ts,policy_id,severity,src_ip,dst_ip,score,m:.evidence.metrics,triage:.triage.decision,prio:.triage.priority,host_log:.triage.host_log}' /tmp/claude-1000/s/018274717800/scratchpad/r1e.jsonl
+{"id":"a-20261216-29db6284","ts":"2026-12-16T21:56:12Z","policy_id":"POL-05","severity":"high","src_ip":"192.168.10.50","dst_ip":"172.16.20.10","score":90,"m":{"proto":"tcp","dst_port":5432,"connections":1,"established":1,"blocked":0,"orig_bytes":0,"conn_states":["SF"]},"triage":"TP","prio":"P2","host_log":"Cek conn_state firewall (SF) & layanan pada 192.168.10.50"}
+{"id":"a-20261216-885d8bc7","ts":"2026-12-16T21:56:14Z","policy_id":"POL-06","severity":"high","src_ip":"192.168.10.50","dst_ip":"203.0.113.66","score":85,"m":{"connections":3,"dst_ports":[53,80],"feed":"lab-local","indicator":"203.0.113.66"},"triage":"TP","prio":"P1","host_log":"Indikator TI cocok di feed; cek proses jaringan aktif pada 192.168.10.50"}
+{"id":"a-20261216-3a520fb4","ts":"2026-12-16T21:56:14Z","policy_id":"POL-05","severity":"high","src_ip":"192.168.10.50","dst_ip":"203.0.113.66","score":70,"m":{"proto":"udp","dst_port":53,"connections":1,"established":1,"blocked":0,"orig_bytes":49,"conn_states":["SF"]},"triage":"TP","prio":"P1","host_log":"Cek conn_state firewall (SF) & layanan pada 192.168.10.50"}
+{"id":"a-20261216-b3f0ecca","ts":"2026-12-16T21:56:16Z","policy_id":"POL-05","severity":"high","src_ip":"172.16.20.10","dst_ip":"203.0.113.80","score":90,"m":{"proto":"tcp","dst_port":80,"connections":1,"established":1,"blocked":0,"orig_bytes":0,"conn_states":["SF"]},"triage":"TP","prio":"P1","host_log":"Cek conn_state firewall (SF) & layanan pada 172.16.20.10"}
+[rc=0 selesai 2026-12-16T21:57:17Z]
+

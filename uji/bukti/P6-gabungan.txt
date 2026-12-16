@@ -1,0 +1,75 @@
+### [2026-12-16T20:21:52Z] $ git diff --stat; grep -n 'max_interval_cv' policy/policy.yaml
+ detect/config.py               | 11 +++++++++
+ detect/runner.py               |  6 +++--
+ detect/sources.py              | 11 +++++++--
+ laporan/LAPORAN.md             | 48 ++++++++++++++++++++++++++++++++++++++
+ policy/policy.yaml             |  6 ++++-
+ tests/test_config.py           |  6 +++++
+ uji/PROGRESS.md                |  7 ++++--
+ uji/bukti/T3-beacon-lambat.txt | 53 ++++++++++++++++++++++++++++++++++++++++++
+ uji/bukti/T3-poller.txt        |  1 +
+ 9 files changed, 142 insertions(+), 7 deletions(-)
+41:      max_interval_cv: 0.15            # koefisien variasi interval (makin kecil makin teratur).
+[rc=0 selesai 2026-12-16T20:21:52Z]
+
+### [2026-12-16T20:21:52Z] $ .venv/bin/python uji/tools/sim_runner.py --logs $(cat uji/bukti/P4-daftar-log.txt) --start 2026-12-13T21:00:00Z --end 2026-12-16T20:05:00Z --lookback 900 --out uji/bukti/P6-sim3d-gabungan.jsonl
+71611 baris Zeek dari 174 file; lookback {'night_upload': 900, 'beaconing': 900, 'dns_smuggling': 900, 'new_device': 900, 'zone_matrix': 900, 'threat_intel': 900}
+146 alert -> uji/bukti/P6-sim3d-gabungan.jsonl
+[rc=0 selesai 2026-12-16T20:22:55Z]
+
+### [2026-12-16T20:22:55Z] $ diff <(cut -f1,3,4,5 uji/bukti/P4-sim-sesudah.jsonl.deteksi.tsv) <(cut -f1,3,4,5 uji/bukti/P6-sim3d-gabungan.jsonl.deteksi.tsv)  # kiri: lookback 300 + CV 0.2, kanan: lookback 900 + CV 0.15
+2c2,8
+< 2026-12-13T22:05:22Z	POL-04	192.168.10.50	None
+---
+> 2026-12-13T20:53:17Z	POL-04	192.168.10.50	None
+> 2026-12-13T20:53:17Z	POL-05	192.168.10.50	172.16.10.10
+> 2026-12-13T20:53:19Z	POL-04	172.16.20.10	None
+> 2026-12-13T20:53:19Z	POL-05	172.16.20.10	203.0.113.66
+> 2026-12-13T20:53:19Z	POL-06	172.16.20.10	203.0.113.66
+> 2026-12-13T20:53:20Z	POL-04	172.16.10.10	None
+> 2026-12-13T20:53:20Z	POL-05	172.16.10.10	192.168.10.50
+4d9
+< 2026-12-13T22:05:23Z	POL-04	172.16.20.10	None
+7d11
+< 2026-12-13T22:05:24Z	POL-04	172.16.10.10	None
+39d42
+< 2026-12-14T13:53:56Z	POL-05	172.16.20.10	203.0.113.66
+40a44
+> 2026-12-14T13:53:56Z	POL-05	172.16.20.10	203.0.113.66
+87c91
+< 2026-12-15T04:12:50Z	POL-02	192.168.10.50	203.0.113.66
+---
+> 2026-12-15T04:17:51Z	POL-02	192.168.10.50	203.0.113.66
+91c95
+< 2026-12-15T04:22:51Z	POL-02	192.168.10.50	203.0.113.66
+---
+> 2026-12-15T04:27:52Z	POL-02	192.168.10.50	203.0.113.66
+95,97d98
+< 2026-12-15T04:32:52Z	POL-02	192.168.10.50	203.0.113.66
+< 2026-12-16T03:32:36Z	POL-02	172.16.10.10	172.16.10.53
+< 2026-12-16T03:32:36Z	POL-02	172.16.10.10	172.16.20.10
+[rc=1 selesai 2026-12-16T20:22:55Z]
+
+### [2026-12-16T20:22:55Z] $ for f in P4-sim-sebelum P6-sim3d-gabungan; do echo == $f; jq -r '.policy_id' uji/bukti/$f.jsonl | sort | uniq -c; done
+== P4-sim-sebelum
+      8 POL-01
+     10 POL-02
+      8 POL-03
+     15 POL-04
+     57 POL-05
+     47 POL-06
+== P6-sim3d-gabungan
+      8 POL-01
+      7 POL-02
+      8 POL-03
+     15 POL-04
+     60 POL-05
+     48 POL-06
+[rc=0 selesai 2026-12-16T20:22:55Z]
+
+### [2026-12-16T20:22:55Z] $ .venv/bin/python uji/tools/sim_runner.py --logs $(cat uji/bukti/T1b-daftar-log.txt) --start 2026-12-16T00:00:00Z --end 2026-12-16T09:30:00Z --lookback 900 --out uji/bukti/P6-T1b-gabungan.jsonl && cat uji/bukti/P6-T1b-gabungan.jsonl.deteksi.tsv
+25294 baris Zeek dari 33 file; lookback {'night_upload': 900, 'beaconing': 900, 'dns_smuggling': 900, 'new_device': 900, 'zone_matrix': 900, 'threat_intel': 900}
+0 alert -> uji/bukti/P6-T1b-gabungan.jsonl
+ts_alert	dilaporkan_pada	policy	src	dst	severity
+[rc=0 selesai 2026-12-16T20:23:13Z]
+

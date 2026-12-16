@@ -1,0 +1,27 @@
+### [2026-12-16T20:32:37Z] $ jq -r 'select(.["id.orig_h"]=="192.168.10.50" and .["id.resp_h"]=="172.16.20.10" and .["id.resp_p"]==5432 and .ts>=1797453080) | [(.ts|strftime("%H:%M:%S")), (.ts|tostring), .conn_state, .history] | @tsv' /var/log/zeek/current/conn.log  # blok_alur: SEBELUM, uji, SAAT, SETELAH
+20:31:23	1797453083.22829	SF	ShAFaf
+20:31:23	1797453083.508066	S0	S
+20:31:27	1797453087.536571	S0	S
+20:31:34	1797453094.632884	SF	ShAFaf
+[rc=0 selesai 2026-12-16T20:32:37Z]
+
+### [2026-12-16T20:32:37Z] $ jq -r 'select(.["id.orig_h"]=="192.168.10.50" and .["id.resp_h"]=="203.0.113.66" and .ts>=1797453100) | [(.ts|strftime("%H:%M:%S")), (.ts|tostring), .["id.resp_p"], .conn_state, .history] | @tsv' /var/log/zeek/current/conn.log  # blok_ip
+20:31:44	1797453104.844875	80	SF	ShADadFf
+20:31:45	1797453105.114929	80	S0	S
+20:31:49	1797453109.145348	80	S0	S
+20:31:57	1797453117.238103	80	SF	ShADadFf
+[rc=0 selesai 2026-12-16T20:32:37Z]
+
+### [2026-12-16T20:32:37Z] $ jq -r 'select(.query and (.query|test("evil.test")) and .ts>=1797453118) | [(.ts|strftime("%H:%M:%S")), .["id.orig_h"], .["id.resp_h"], .query, .rcode_name] | @tsv' /var/log/zeek/current/dns.log  # sinkhole
+20:32:02	172.16.10.53	203.0.113.66	t5uji1797453122.evil.test	NOERROR
+20:32:02	192.168.10.51	172.16.10.53	t5uji1797453122.evil.test	NOERROR
+20:32:02	192.168.10.51	172.16.10.53	uji1797453122.evil.test	NXDOMAIN
+20:32:02	192.168.10.51	172.16.10.53	t5uji1797453122.evil.test	NXDOMAIN
+20:32:05	172.16.10.53	203.0.113.66	t5uji1797453125.evil.test	NOERROR
+20:32:05	192.168.10.51	172.16.10.53	t5uji1797453125.evil.test	NOERROR
+[rc=0 selesai 2026-12-16T20:32:37Z]
+
+### [2026-12-16T20:34:35Z] $ jq -r 'select(.["id.orig_h"]=="192.168.10.100" and .ts>=1797453160) | [(.ts|strftime("%H:%M:%S")), .["id.resp_h"], .proto, .conn_state, .orig_pkts, .resp_pkts, .orig_l2_addr] | @tsv' /var/log/zeek/current/conn.log  # karantina: ping dev-t5kar -> gateway
+20:32:47	192.168.10.1	icmp	OTH	8	0	02:c2:37:8c:c7:76
+[rc=0 selesai 2026-12-16T20:34:35Z]
+

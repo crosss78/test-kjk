@@ -1,0 +1,49 @@
+### [2026-12-16T20:13:32Z] $ .venv/bin/python uji/tools/sim_runner.py --logs $(cat uji/bukti/T1b-daftar-log.txt) --start 2026-12-16T00:00:00Z --end 2026-12-16T09:30:00Z --lookback 900 --out uji/bukti/P5-T1b-lookback900.jsonl && cat uji/bukti/P5-T1b-lookback900.jsonl.deteksi.tsv  # T1b ulang, lookback 900 dtk (perilaku runner sesudah perbaikan)
+25294 baris Zeek dari 33 file; lookback {'night_upload': 900, 'beaconing': 900, 'dns_smuggling': 900, 'new_device': 900, 'zone_matrix': 900, 'threat_intel': 900}
+0 alert -> uji/bukti/P5-T1b-lookback900.jsonl
+ts_alert	dilaporkan_pada	policy	src	dst	severity
+[rc=0 selesai 2026-12-16T20:13:49Z]
+
+### [2026-12-16T20:13:55Z] $ .venv/bin/python uji/tools/sim_runner.py --logs $(cat uji/bukti/P4-daftar-log.txt) --start 2026-12-13T21:00:00Z --end 2026-12-16T20:05:00Z --lookback 900 --out uji/bukti/P5-sim3d-lookback900.jsonl
+71502 baris Zeek dari 174 file; lookback {'night_upload': 900, 'beaconing': 900, 'dns_smuggling': 900, 'new_device': 900, 'zone_matrix': 900, 'threat_intel': 900}
+149 alert -> uji/bukti/P5-sim3d-lookback900.jsonl
+[rc=0 selesai 2026-12-16T20:14:58Z]
+
+### [2026-12-16T20:14:58Z] $ diff <(cut -f1,3,4,5 uji/bukti/P4-sim-sesudah.jsonl.deteksi.tsv) <(cut -f1,3,4,5 uji/bukti/P5-sim3d-lookback900.jsonl.deteksi.tsv)  # kiri: lookback 300 (kode fase4), kanan: lookback 900
+2c2,8
+< 2026-12-13T22:05:22Z	POL-04	192.168.10.50	None
+---
+> 2026-12-13T20:53:17Z	POL-04	192.168.10.50	None
+> 2026-12-13T20:53:17Z	POL-05	192.168.10.50	172.16.10.10
+> 2026-12-13T20:53:19Z	POL-04	172.16.20.10	None
+> 2026-12-13T20:53:19Z	POL-05	172.16.20.10	203.0.113.66
+> 2026-12-13T20:53:19Z	POL-06	172.16.20.10	203.0.113.66
+> 2026-12-13T20:53:20Z	POL-04	172.16.10.10	None
+> 2026-12-13T20:53:20Z	POL-05	172.16.10.10	192.168.10.50
+4d9
+< 2026-12-13T22:05:23Z	POL-04	172.16.20.10	None
+7d11
+< 2026-12-13T22:05:24Z	POL-04	172.16.10.10	None
+39d42
+< 2026-12-14T13:53:56Z	POL-05	172.16.20.10	203.0.113.66
+40a44
+> 2026-12-14T13:53:56Z	POL-05	172.16.20.10	203.0.113.66
+87c91
+< 2026-12-15T04:12:50Z	POL-02	192.168.10.50	203.0.113.66
+---
+> 2026-12-15T04:17:51Z	POL-02	192.168.10.50	203.0.113.66
+91c95
+< 2026-12-15T04:22:51Z	POL-02	192.168.10.50	203.0.113.66
+---
+> 2026-12-15T04:27:52Z	POL-02	192.168.10.50	203.0.113.66
+95,97c99,100
+< 2026-12-15T04:32:52Z	POL-02	192.168.10.50	203.0.113.66
+< 2026-12-16T03:32:36Z	POL-02	172.16.10.10	172.16.10.53
+< 2026-12-16T03:32:36Z	POL-02	172.16.10.10	172.16.20.10
+---
+> 2026-12-15T05:40:03Z	POL-02	192.168.10.51	172.16.10.53
+> 2026-12-15T08:35:12Z	POL-02	192.168.10.51	172.16.10.53
+105a109
+> 2026-12-16T10:52:04Z	POL-02	192.168.10.50	172.16.10.53
+[rc=1 selesai 2026-12-16T20:14:58Z]
+

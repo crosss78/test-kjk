@@ -1,0 +1,111 @@
+### [2026-12-16T20:10:07Z] $ TZ=Asia/Jakarta date '+%F %T WIB'; date -u '+%F %T UTC'
+2026-12-17 03:10:07 WIB
+2026-12-16 20:10:07 UTC
+[rc=0 selesai 2026-12-16T20:10:07Z]
+
+### [2026-12-16T20:10:07Z] $ sudo ~/fpk-uji/scenarios/beaconing.sh --host office2 --interval 60 --count 12
+== T-POL02-20261216T201007Z  (beaconing, harapan alert POL-02 dari office2 192.168.10.51) mulai 2026-12-16T20:10:07Z
+beacon 1/12  20:10:07  http=200
+beacon 2/12  20:11:07  http=200
+beacon 3/12  20:12:07  http=200
+beacon 4/12  20:13:07  http=200
+beacon 5/12  20:14:07  http=200
+beacon 6/12  20:15:07  http=200
+beacon 7/12  20:16:07  http=200
+beacon 8/12  20:17:07  http=200
+beacon 9/12  20:18:07  http=200
+beacon 10/12  20:19:07  http=200
+beacon 11/12  20:20:07  http=200
+beacon 12/12  20:21:07  http=200
+koneksi berhasil: 12/12
+== T-POL02-20261216T201007Z selesai (done) 2026-12-16T20:21:07Z. Baris conn.log/dns.log muncul +-30 dtk setelah koneksi ditutup.
+[rc=0 selesai 2026-12-16T20:21:07Z]
+
+### [2026-12-16T20:21:32Z] $ jq -r '[(.ts|todate),.uid,.conn_state,.orig_bytes] | @tsv' uji/bukti/T3-zeek-beacon.jsonl  # 12 koneksi office2 -> 203.0.113.66:80 di conn.log Zeek
+2026-12-16T20:10:07Z	C08SRXjykLKkbT9Y7	SF	75
+2026-12-16T20:11:07Z	CYV6Am2dBEjusg27b9	SF	75
+2026-12-16T20:12:07Z	Cmk92j1dpBtEA2jvP7	SF	75
+2026-12-16T20:13:07Z	CtRA2DWkgAe3shSGh	SF	75
+2026-12-16T20:14:07Z	CBzhU33sua5ymD04Xa	SF	75
+2026-12-16T20:15:07Z	C5iLk43hiKFeAs61Kd	SF	75
+2026-12-16T20:16:07Z	CXofx72NcjnaovFwr7	SF	75
+2026-12-16T20:17:07Z	Cw2S0V3dO4wMsTCU6l	SF	75
+2026-12-16T20:18:07Z	CIQGd14GkmXyMF1T5a	SF	75
+2026-12-16T20:19:07Z	CiybaW1xmTlSjdqiVf	SF	75
+2026-12-16T20:20:07Z	C46KB71ZbjEDKdB9vf	SF	75
+2026-12-16T20:21:07Z	CnblCU23gkDJ7cxRtd	SF	75
+[rc=0 selesai 2026-12-16T20:21:32Z]
+
+### [2026-12-16T20:21:32Z] $ jq -s '[.[].ts] | [range(1;length) as $i | .[$i]-.[$i-1]] | {n_interval:length, mean:(add/length), min:min, max:max}' uji/bukti/T3-zeek-beacon.jsonl
+{
+  "n_interval": 11,
+  "mean": 60.015014540065415,
+  "min": 60.01180696487427,
+  "max": 60.01823711395264
+}
+[rc=0 selesai 2026-12-16T20:21:32Z]
+
+### [2026-12-16T20:21:32Z] $ cd /tmp/claude-1000/s/701032082114/scratchpad/wt-546451c && ~/fpk-uji/.venv/bin/python uji/tools/sim_runner.py --logs /var/log/zeek/current/conn.log /var/log/zeek/current/dns.log /var/log/zeek/current/ssl.log --start 2026-12-16T20:10:00Z --end 2026-12-16T20:31:00Z --lookback 300 --out ~/fpk-uji/uji/bukti/T3-sim-546451c-lookback300.jsonl && cat ~/fpk-uji/uji/bukti/T3-sim-546451c-lookback300.jsonl.deteksi.tsv
+274 baris Zeek dari 3 file; lookback {'night_upload': 300, 'beaconing': 300, 'dns_smuggling': 300, 'new_device': 300, 'zone_matrix': 300, 'threat_intel': 300}
+2 alert -> /home/nfwadmin/fpk-uji/uji/bukti/T3-sim-546451c-lookback300.jsonl
+ts_alert	dilaporkan_pada	policy	src	dst	severity
+2026-12-16T20:10:07Z	2026-12-16T20:10:30Z	POL-06	192.168.10.51	203.0.113.66	high
+2026-12-16T20:20:07Z	2026-12-16T20:20:30Z	POL-06	192.168.10.51	203.0.113.66	high
+[rc=0 selesai 2026-12-16T20:21:32Z]
+
+### [2026-12-16T20:21:32Z] $ .venv/bin/python uji/tools/sim_runner.py --logs /var/log/zeek/current/conn.log /var/log/zeek/current/dns.log /var/log/zeek/current/ssl.log --start 2026-12-16T20:10:00Z --end 2026-12-16T20:31:00Z --lookback $(.venv/bin/python -c 'from detect.config import Config; print(Config().longest_window())') --out uji/bukti/T3-sim-fase4-lookback-policy.jsonl && cat uji/bukti/T3-sim-fase4-lookback-policy.jsonl.deteksi.tsv
+274 baris Zeek dari 3 file; lookback {'night_upload': 900, 'beaconing': 900, 'dns_smuggling': 900, 'new_device': 900, 'zone_matrix': 900, 'threat_intel': 900}
+3 alert -> uji/bukti/T3-sim-fase4-lookback-policy.jsonl
+ts_alert	dilaporkan_pada	policy	src	dst	severity
+2026-12-16T20:10:07Z	2026-12-16T20:10:30Z	POL-06	192.168.10.51	203.0.113.66	high
+2026-12-16T20:19:07Z	2026-12-16T20:19:30Z	POL-02	192.168.10.51	203.0.113.66	high
+2026-12-16T20:20:07Z	2026-12-16T20:20:30Z	POL-06	192.168.10.51	203.0.113.66	high
+[rc=0 selesai 2026-12-16T20:21:33Z]
+
+### [2026-12-16T20:31:15Z] $ uji/tools/ekspor-alert.sh 2026-12-16T20:10:00Z now uji/bukti/T3-alerts.jsonl; jq -c '{id,ts,policy_id,severity,src_ip,dst_ip}' uji/bukti/T3-alerts.jsonl
+4 alert -> uji/bukti/T3-alerts.jsonl (rentang 2026-12-16T20:10:00Z .. now, diambil 2026-12-16T20:31:15Z)
+{"id":"a-20261216-668e6910","ts":"2026-12-16T20:10:07Z","policy_id":"POL-06","severity":"high","src_ip":"192.168.10.51","dst_ip":"203.0.113.66"}
+{"id":"a-20261216-6b140764","ts":"2026-12-16T20:20:07Z","policy_id":"POL-06","severity":"high","src_ip":"192.168.10.51","dst_ip":"203.0.113.66"}
+{"id":"a-20261216-94e74f3b","ts":"2026-12-16T20:25:06Z","policy_id":"POL-07","severity":"critical","src_ip":null,"dst_ip":null}
+{"id":"a-20261216-e487f451","ts":"2026-12-16T20:27:25Z","policy_id":"POL-07","severity":"critical","src_ip":null,"dst_ip":null}
+[rc=0 selesai 2026-12-16T20:31:15Z]
+
+### [2026-12-16T20:31:15Z] $ .venv/bin/python tests/harness.py --since 2026-12-16T20:10:00Z --alerts uji/bukti/T3-alerts.jsonl --out uji/bukti/T3-harness.md >/dev/null; echo rc=$?; sed -n '7,40p' uji/bukti/T3-harness.md
+laporan ditulis ke uji/bukti/T3-harness.md
+rc=1
+| Policy | TP | FN | FP | TN | Waktu deteksi (dtk, min/maks) |
+|---|---|---|---|---|---|
+| POL-01 | 0 | 0 | 0 | 0 | - |
+| POL-02 | 0 | 1 | 0 | 1 | - |
+| POL-03 | 0 | 0 | 0 | 0 | - |
+| POL-04 | 0 | 0 | 0 | 0 | - |
+| POL-05 | 0 | 0 | 0 | 0 | - |
+| POL-06 | 1 | 0 | 0 | 0 | - |
+| POL-07 | 0 | 0 | 2 | 0 | - |
+
+## Tes skenario (serangan yang dipicu)
+
+| ID tes | Policy | Kartu | Host | Hasil | Alert | Severity | Deteksi (dtk) | Alert terkait |
+|---|---|---|---|---|---|---|---|---|
+| T-POL02-20261216T201007Z | POL-02 | beaconing | office2 | **FN** | - | - | - | 0 |
+
+## Deteksi sekunder POL-06 (kartu menyentuh indikator threat intel lab)
+
+Dihitung di baris POL-06 matriks. FN di sini bisa juga akibat cooldown 10 menit (policy+src+dst).
+
+| ID tes | Kartu | Tujuan | Alert POL-06 |
+|---|---|---|---|
+| T-POL02-20261216T201007Z | beaconing | 203.0.113.66:80 | a-20261216-668e6910, a-20261216-6b140764 |
+
+## Aktivitas sah mirip serangan (generator)
+
+| Policy | Host | Jumlah kejadian | Hasil | Alert |
+|---|---|---|---|---|
+| POL-02 | office3 | 43 | **TN** | - |
+
+## Alert tanpa tes penyebab (FP, perlu triage)
+
+| Alert | Policy | Src | Waktu |
+|---|---|---|---|
+[rc=0 selesai 2026-12-16T20:31:16Z]
+

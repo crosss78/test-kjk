@@ -1,0 +1,19 @@
+### [2026-12-16T20:05:07Z] $ jq -r 'select(.policy_id=="POL-05") | .id + "  SEBELUM (runner 546451c): " + .triage.host_log' uji/bukti/T2e-alerts-awal.jsonl
+a-20261216-1caba44a  SEBELUM (runner 546451c): Cek conn_state firewall (-) & layanan pada 192.168.10.50
+a-20261216-739b685f  SEBELUM (runner 546451c): Cek conn_state firewall (-) & layanan pada 192.168.10.50
+a-20261216-e741edd4  SEBELUM (runner 546451c): Cek conn_state firewall (-) & layanan pada 172.16.20.10
+[rc=0 selesai 2026-12-16T20:05:07Z]
+
+### [2026-12-16T20:05:07Z] $ jq -c 'select(.policy_id=="POL-05")' uji/bukti/T2e-alerts-awal.jsonl | .venv/bin/python -c 'import sys,json; from triage.generator import triage_alert
+for l in sys.stdin:
+    a=json.loads(l); print(a["id"], " SESUDAH (clone fase4):", triage_alert(a)["triage"]["host_log"])'
+a-20261216-1caba44a  SESUDAH (clone fase4): Cek conn_state firewall (SF) & layanan pada 192.168.10.50
+a-20261216-739b685f  SESUDAH (clone fase4): Cek conn_state firewall (SF) & layanan pada 192.168.10.50
+a-20261216-e741edd4  SESUDAH (clone fase4): Cek conn_state firewall (SF) & layanan pada 172.16.20.10
+[rc=0 selesai 2026-12-16T20:05:07Z]
+
+### [2026-12-16T20:05:07Z] $ .venv/bin/python -m pytest -q triage/test_triage.py 2>&1 | tail -2
+....                                                                     [100%]
+4 passed in 0.11s
+[rc=0 selesai 2026-12-16T20:05:07Z]
+

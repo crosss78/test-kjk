@@ -1,0 +1,29 @@
+### [2026-12-16T19:53:52Z] $ TZ=Asia/Jakarta date '+%F %T WIB'; date -u '+%F %T UTC'
+2026-12-17 02:53:52 WIB
+2026-12-16 19:53:52 UTC
+[rc=0 selesai 2026-12-16T19:53:52Z]
+
+### [2026-12-16T19:53:52Z] $ sudo ~/fpk-uji/scenarios/new_device.sh
+== T-POL04-20261216T195352Z  (new_device, harapan alert POL-04 dari dev195352 ) mulai 2026-12-16T19:53:52Z
+tercolok: dev-dev195352 zona=office ip=192.168.10.100 mac=02:bb:dc:f7:8f:e6
+tercatat di run log: ip=192.168.10.100 mac=02:bb:dc:f7:8f:e6
+menunggu 90 dtk sebelum dicabut (Ctrl+C = cabut sekarang)...
+perangkat 'dev195352' dicabut
+== T-POL04-20261216T195352Z selesai (done) 2026-12-16T19:55:23Z. Baris conn.log/dns.log muncul +-30 dtk setelah koneksi ditutup.
+[rc=0 selesai 2026-12-16T19:55:23Z]
+
+### [2026-12-16T19:55:23Z] $ ip netns list | grep dev- || echo 'tidak ada namespace dev-*'
+tidak ada namespace dev-*
+[rc=0 selesai 2026-12-16T19:55:23Z]
+
+### [2026-12-16T19:55:26Z] $ uji/tools/ekspor-alert.sh 2026-12-16T19:53:00Z now /tmp/claude-1000/s/701032082114/scratchpad/t2d.jsonl >/dev/null; jq -c '{id,ts,policy_id,severity,src_ip,dst_ip,score,mac:.evidence.src_mac,m:.evidence.metrics,triage:.triage.decision,prio:.triage.priority}' /tmp/claude-1000/s/701032082114/scratchpad/t2d.jsonl
+{"id":"a-20261216-8f385ae1","ts":"2026-12-16T19:53:53Z","policy_id":"POL-04","severity":"medium","src_ip":"192.168.10.100","dst_ip":null,"score":55,"mac":"02:bb:dc:f7:8f:e6","m":{"mac":"02:bb:dc:f7:8f:e6","ips":["192.168.10.100"],"connections":2,"destinations":["172.16.10.10","203.0.113.80"]},"triage":"perlu dicek","prio":"P3"}
+[rc=0 selesai 2026-12-16T19:55:27Z]
+
+### [2026-12-16T19:55:27Z] $ sudo tail -4 /var/log/nfw-scenarios/runs.jsonl
+{"ts":"2026-12-16T19:50:47Z","event":"end","test_id":"T-POL01-20261216T195045Z","expect_pol":"POL-01","card":"night_upload","host":"office3","src_ip":"192.168.10.52","dst":"203.0.113.66:80","extra":{"status":"done"}}
+{"ts":"2026-12-16T19:53:52Z","event":"start","test_id":"T-POL04-20261216T195352Z","expect_pol":"POL-04","card":"new_device","host":"dev195352","src_ip":null,"dst":"-","extra":{"device":"dev195352","wait_s":90,"keep":0}}
+{"ts":"2026-12-16T19:53:53Z","event":"device","test_id":"T-POL04-20261216T195352Z","expect_pol":"POL-04","card":"new_device","host":"dev195352","src_ip":"192.168.10.100","dst":"-","extra":{"ip":"192.168.10.100","mac":"02:bb:dc:f7:8f:e6"}}
+{"ts":"2026-12-16T19:55:23Z","event":"end","test_id":"T-POL04-20261216T195352Z","expect_pol":"POL-04","card":"new_device","host":"dev195352","src_ip":"192.168.10.100","dst":"-","extra":{"status":"done"}}
+[rc=0 selesai 2026-12-16T19:55:27Z]
+

@@ -1,0 +1,60 @@
+### [2026-12-16T21:39:49Z] $ TZ=Asia/Jakarta date '+%F %T WIB'; date -u '+%F %T UTC'
+2026-12-17 04:39:49 WIB
+2026-12-16 21:39:49 UTC
+[rc=0 selesai 2026-12-16T21:39:49Z]
+
+### [2026-12-16T21:39:49Z] $ git -C ~/fpk-uji fetch origin && git -C ~/fpk-uji log --oneline -1 origin/dev
+ce37e73 policy (milik Aura/Azza): POL-02 max_interval_cv 0.2 -> 0.15 berdasarkan data uji fase 4, dipasang bersama P5 [P6]
+[rc=0 selesai 2026-12-16T21:39:50Z]
+
+### [2026-12-16T21:39:50Z] $ git -C ~/fpk-uji log --oneline 546451c..origin/dev
+ce37e73 policy (milik Aura/Azza): POL-02 max_interval_cv 0.2 -> 0.15 berdasarkan data uji fase 4, dipasang bersama P5 [P6]
+9789999 runner (milik Aura): lookback Loki = jendela deteksi terpanjang di policy, tadinya 5 menit tetap [P5 uji fase 4]
+d990230 POL-01 (milik Aura): riwayat baseline per host disimpan lintas polling di detect/state [P4 uji fase 4]
+1889719 triage (milik Arfa): POL-05 membaca metrics.conn_states dari detektor [P2 uji fase 4]
+518aa27 harness (milik Azza): opsi --until untuk jendela pasif, cocokkan tujuan, POL-06 sebagai deteksi sekunder [P1, P3 uji fase 4]
+f4cd75b fase 3: runner deteksi sebagai service nfw-runner di VM-mgmt + dokumentasi
+[rc=0 selesai 2026-12-16T21:39:50Z]
+
+### [2026-12-16T21:39:50Z] $ git -C ~/fpk-uji diff --stat origin/dev fase4 -- . ':!uji' ':!laporan'; echo 'diff kode origin/dev vs fase4 (di luar uji/ laporan/): kosong = identik'
+diff kode origin/dev vs fase4 (di luar uji/ laporan/): kosong = identik
+[rc=0 selesai 2026-12-16T21:39:50Z]
+
+### [2026-12-16T21:39:50Z] $ systemctl is-active zeek suricata alloy nfw-generator nfw-lab 2>&1 | paste -sd' '; systemctl list-units --no-legend 'nfw*' 'zeek*' 'suricata*' 'alloy*' | awk '{print $1, $3, $4}'
+inactive inactive active active active
+alloy.service active running
+nfw-dns@ext.service active running
+nfw-dns@inet.service active running
+nfw-generator.service active running
+nfw-lab.service active exited
+nfw-resolver.service active running
+nfw-web@dmz.service active running
+nfw-web@ext.service active running
+nfw-web@inet.service active running
+suricata-sensor.service active running
+zeek-sensor.service active running
+nfw-respon-kedaluwarsa.timer active waiting
+[rc=0 selesai 2026-12-16T21:39:50Z]
+
+### [2026-12-16T21:39:50Z] $ cat /etc/nfw/fw-mode; ip netns list | grep -c . ; ip netns list | grep dev- || echo 'tidak ada namespace dev-*'
+audit
+11
+tidak ada namespace dev-*
+[rc=0 selesai 2026-12-16T21:39:50Z]
+
+### [2026-12-16T21:39:50Z] $ sudo nfw-respon daftar 2>&1 | tail -15
+uji-c2                 POL-02 rolled_back blok_ip   203.0.113.66  
+uji-db                 POL-05 rolled_back blok_alur 192.168.10.50 . 172.16.20.10 . tcp . 5432  
+uji-dns                POL-03 rolled_back sinkhole  evil.test  
+uji-dev                POL-04 rolled_back karantina 02:80:4f:b7:ec:28  
+lap-pol05              POL-05 rolled_back blok_alur 192.168.10.50 . 172.16.20.10 . tcp . 5432  
+a-20261216-1caba44a    POL-05 rolled_back blok_alur 192.168.10.50 . 172.16.20.10 . tcp . 5432  
+a-20261216-5b4e615a    POL-02 rolled_back blok_ip   203.0.113.66  
+a-20261216-5a0d38f1    POL-03 rolled_back sinkhole  evil.test  
+a-20261216-6e79ddae    POL-04 rolled_back karantina 02:c2:37:8c:c7:76  
+[rc=0 selesai 2026-12-16T21:39:50Z]
+
+### [2026-12-16T21:39:50Z] $ curl -s -o /dev/null -w 'loki ready http=%{http_code}\n' http://10.50.0.5:3100/ready
+loki ready http=200
+[rc=0 selesai 2026-12-16T21:39:50Z]
+

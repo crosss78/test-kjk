@@ -1,0 +1,111 @@
+### [2026-12-16T19:41:06Z] $ uji/tools/ekspor-alert.sh 2026-12-16T17:40:00Z now uji/bukti/T1-alerts.jsonl
+5 alert -> uji/bukti/T1-alerts.jsonl (rentang 2026-12-16T17:40:00Z .. now, diambil 2026-12-16T19:41:06Z)
+[rc=0 selesai 2026-12-16T19:41:06Z]
+
+### [2026-12-16T19:41:06Z] $ jq -c '{id,ts,policy_id,severity,src_ip,dst_ip,decision:.triage.decision,priority:.triage.priority}' uji/bukti/T1-alerts.jsonl
+{"id":"a-20261216-d3ff515e","ts":"2026-12-16T17:44:35Z","policy_id":"POL-05","severity":"high","src_ip":"192.168.10.50","dst_ip":"172.16.20.10","decision":"TP","priority":"P2"}
+{"id":"a-20261216-023b4d2d","ts":"2026-12-16T18:48:23Z","policy_id":"POL-05","severity":"high","src_ip":"192.168.10.50","dst_ip":"172.16.10.10","decision":"TP","priority":"P2"}
+{"id":"a-20261216-71f747af","ts":"2026-12-16T18:48:25Z","policy_id":"POL-06","severity":"high","src_ip":"172.16.20.10","dst_ip":"203.0.113.66","decision":"TP","priority":"P1"}
+{"id":"a-20261216-1f8b1954","ts":"2026-12-16T18:48:25Z","policy_id":"POL-05","severity":"high","src_ip":"172.16.20.10","dst_ip":"203.0.113.66","decision":"TP","priority":"P1"}
+{"id":"a-20261216-50401e68","ts":"2026-12-16T18:48:26Z","policy_id":"POL-05","severity":"medium","src_ip":"172.16.10.10","dst_ip":"192.168.10.50","decision":"perlu dicek","priority":"P3"}
+[rc=0 selesai 2026-12-16T19:41:06Z]
+
+### [2026-12-16T19:41:06Z] $ .venv/bin/python tests/harness.py --alerts uji/bukti/T1-alerts.jsonl --since 2026-12-16T17:40:00Z --until 2026-12-16T19:40:00Z --out uji/bukti/T1-harness.md
+laporan ditulis ke uji/bukti/T1-harness.md
+# Hasil harness Network Flow Watch
+
+Dibuat: 2026-12-16 19:41:06Z (UTC). Alert dibaca: 5.
+
+## Matriks per policy
+
+| Policy | TP | FN | FP | TN | Waktu deteksi (dtk, min/maks) |
+|---|---|---|---|---|---|
+| POL-01 | 0 | 0 | 0 | 1 | - |
+| POL-02 | 0 | 0 | 0 | 1 | - |
+| POL-03 | 0 | 0 | 0 | 0 | - |
+| POL-04 | 0 | 0 | 0 | 0 | - |
+| POL-05 | 0 | 0 | 4 | 0 | - |
+| POL-06 | 0 | 0 | 1 | 0 | - |
+| POL-07 | 0 | 0 | 0 | 0 | - |
+
+## Tes skenario (serangan yang dipicu)
+
+| ID tes | Policy | Kartu | Host | Hasil | Alert | Severity | Deteksi (dtk) | Alert terkait |
+|---|---|---|---|---|---|---|---|---|
+
+## Aktivitas sah mirip serangan (generator)
+
+| Policy | Host | Jumlah kejadian | Hasil | Alert |
+|---|---|---|---|---|
+| POL-01 | data | 1 | **TN** | - |
+| POL-02 | office3 | 240 | **TN** | - |
+
+## Alert tanpa tes penyebab (FP, perlu triage)
+
+| Alert | Policy | Src | Waktu |
+|---|---|---|---|
+| a-20261216-d3ff515e | POL-05 | 192.168.10.50 | 2026-12-16T17:44:35Z |
+| a-20261216-023b4d2d | POL-05 | 192.168.10.50 | 2026-12-16T18:48:23Z |
+| a-20261216-71f747af | POL-06 | 172.16.20.10 | 2026-12-16T18:48:25Z |
+| a-20261216-1f8b1954 | POL-05 | 172.16.20.10 | 2026-12-16T18:48:25Z |
+| a-20261216-50401e68 | POL-05 | 172.16.10.10 | 2026-12-16T18:48:26Z |
+
+## Triage (syarat: a note per alert)
+
+Alert tanpa triage: **0**
+
+`validate_alerts.py --final`: LOLOS
+
+```
+5/5 alert lolos (mode final)
+```
+
+[rc=1 selesai 2026-12-16T19:41:06Z]
+
+### [2026-12-16T19:41:06Z] $ sudo jq -r 'select(.ts>="2026-12-16T17:40:00Z" and .ts<"2026-12-16T19:40:00Z") | [.kind,.pol,.host] | @tsv' /var/log/nfw-generator/activity.jsonl | sort | uniq -c
+      1 lookalike	POL-01	data
+    240 lookalike	POL-02	office3
+     32 normal	-	dmz
+     14 normal	-	office
+     14 normal	-	office2
+     15 normal	-	office3
+[rc=0 selesai 2026-12-16T19:41:06Z]
+
+### [2026-12-16T19:41:06Z] $ sudo jq -c 'select(.ts>="2026-12-16T17:40:00Z" and .ts<"2026-12-16T19:40:00Z" and .rc!=0)' /var/log/nfw-generator/activity.jsonl | wc -l
+0
+[rc=0 selesai 2026-12-16T19:41:06Z]
+
+### [2026-12-16T19:41:06Z] $ sudo jq -c 'select(.ts>="2026-12-16T17:40:00Z" and .ts<"2026-12-16T19:40:00Z" and .kind=="lookalike" and .pol=="POL-01")' /var/log/nfw-generator/activity.jsonl
+{"ts":"2026-12-16T18:30:03Z","kind":"lookalike","pol":"POL-01","host":"data","what":"PUT https://backup.test/upload (80000000 byte)","rc":0}
+[rc=0 selesai 2026-12-16T19:41:06Z]
+
+### [2026-12-16T19:41:06Z] $ jq -c 'select(.["id.orig_h"]=="172.16.20.10" and .["id.resp_h"]=="203.0.113.80") | {ts:(.ts|todate),orig_bytes,duration,conn_state}' /var/log/zeek/current/conn.log /var/log/zeek/archive/conn.2026-12-16-18-00-00.log 2>/dev/null
+{"ts":"2026-12-16T18:30:02Z","orig_bytes":80137518,"duration":1.2875499725341797,"conn_state":"SF"}
+[rc=0 selesai 2026-12-16T19:41:06Z]
+
+### [2026-12-16T19:41:17Z] $ jq -c 'select(.ts>=1797449300 and .ts<=1797449315) | {ts:(.ts|todate),src:.["id.orig_h"],dst:.["id.resp_h"],p:.["id.resp_p"],conn_state}' /var/log/zeek/archive/conn.2026-12-16-18-00-00.log | grep -E '9000|9001|"p":22'
+[rc=1 selesai 2026-12-16T19:41:17Z]
+
+### [2026-12-16T19:41:17Z] $ jq -c 'select(.ts>=1797443070 and .ts<=1797443080) | {ts:(.ts|todate),src:.["id.orig_h"],dst:.["id.resp_h"],p:.["id.resp_p"],conn_state}' /var/log/zeek/archive/conn.2026-12-16-17-00-00.log | grep 5432
+{"ts":"2026-12-16T17:44:35Z","src":"192.168.10.50","dst":"172.16.20.10","p":5432,"conn_state":"SF"}
+[rc=0 selesai 2026-12-16T19:41:17Z]
+
+### [2026-12-16T19:41:17Z] $ .venv/bin/python uji/tools/sim_runner.py --logs /var/log/zeek/archive/conn.2026-12-16-18-00-00.log /var/log/zeek/archive/dns.2026-12-16-18-00-00.log /var/log/zeek/archive/ssl.2026-12-16-18-00-00.log --start 2026-12-16T18:20:00Z --end 2026-12-16T18:45:00Z --policy uji/bukti/T1-policy-tanpa-allowlist.yaml --out uji/bukti/T1-sim-tanpa-allowlist.jsonl && cat uji/bukti/T1-sim-tanpa-allowlist.jsonl.deteksi.tsv
+766 baris Zeek dari 3 file; lookback {'night_upload': 300, 'beaconing': 300, 'dns_smuggling': 300, 'new_device': 300, 'zone_matrix': 300, 'threat_intel': 300}
+7 alert -> uji/bukti/T1-sim-tanpa-allowlist.jsonl
+ts_alert	dilaporkan_pada	policy	src	dst	severity
+2026-12-16T18:19:36Z	2026-12-16T18:20:00Z	POL-02	192.168.10.52	172.16.10.10	high
+2026-12-16T18:23:55Z	2026-12-16T18:24:00Z	POL-02	192.168.10.52	172.16.10.53	high
+2026-12-16T18:29:36Z	2026-12-16T18:30:00Z	POL-02	192.168.10.52	172.16.10.10	high
+2026-12-16T18:30:02Z	2026-12-16T18:30:30Z	POL-01	172.16.20.10	203.0.113.80	high
+2026-12-16T18:34:06Z	2026-12-16T18:34:30Z	POL-02	192.168.10.52	172.16.10.53	high
+2026-12-16T18:39:36Z	2026-12-16T18:40:00Z	POL-02	192.168.10.52	172.16.10.10	high
+2026-12-16T18:44:21Z	2026-12-16T18:44:30Z	POL-02	192.168.10.52	172.16.10.53	high
+[rc=0 selesai 2026-12-16T19:41:17Z]
+
+### [2026-12-16T19:41:21Z] $ jq -c 'select(.ts>=1797446895 and .ts<=1797446915) | {ts:(.ts|todate),src:.["id.orig_h"],dst:.["id.resp_h"],p:.["id.resp_p"],conn_state}' /var/log/zeek/archive/conn.2026-12-16-18-00-00.log | grep -E '"p":(9000|9001|22)[,}]'
+{"ts":"2026-12-16T18:48:23Z","src":"192.168.10.50","dst":"172.16.10.10","p":9000,"conn_state":"SF"}
+{"ts":"2026-12-16T18:48:25Z","src":"172.16.20.10","dst":"203.0.113.66","p":9001,"conn_state":"SF"}
+{"ts":"2026-12-16T18:48:26Z","src":"172.16.10.10","dst":"192.168.10.50","p":22,"conn_state":"S0"}
+[rc=0 selesai 2026-12-16T19:41:21Z]
+

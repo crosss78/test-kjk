@@ -1,0 +1,20 @@
+● nfw-runner.service - NFW runner deteksi (engine -> Loki nfw-alert)
+     Loaded: loaded (/etc/systemd/system/nfw-runner.service; enabled; preset: enabled)
+     Active: active (running) since Wed 2026-12-16 21:30:15 UTC; 1h 23min ago
+   Main PID: 48101 (python)
+      Tasks: 1 (limit: 3853)
+     Memory: 26.6M (peak: 27.1M)
+        CPU: 4.067s
+     CGroup: /system.slice/nfw-runner.service
+             └─48101 /opt/nfw/.venv/bin/python -u -m detect.runner
+
+Dec 16 22:49:21 VM-mgmt python[48101]: [INFO] Tidak ada alert baru.
+Dec 16 22:49:52 VM-mgmt python[48101]: [INFO] Tidak ada alert baru.
+Dec 16 22:50:22 VM-mgmt python[48101]: [INFO] Tidak ada alert baru.
+Dec 16 22:50:52 VM-mgmt python[48101]: [INFO] Tidak ada alert baru.
+Dec 16 22:51:23 VM-mgmt python[48101]: [INFO] Tidak ada alert baru.
+Dec 16 22:51:54 VM-mgmt python[48101]: [INFO] Tidak ada alert baru.
+Dec 16 22:52:24 VM-mgmt python[48101]: [INFO] Tidak ada alert baru.
+Dec 16 22:52:54 VM-mgmt python[48101]: [INFO] Tidak ada alert baru.
+Dec 16 22:53:24 VM-mgmt python[48101]: [INFO] Tidak ada alert baru.
+Dec 16 22:53:54 VM-mgmt python[48101]: [INFO] Tidak ada alert baru.

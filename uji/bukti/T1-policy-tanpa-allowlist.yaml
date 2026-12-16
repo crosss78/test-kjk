@@ -1,0 +1,106 @@
+alerting:
+  aggregate_window: 5m
+  cooldown: 10m
+allowlist: []
+policies:
+  POL-01:
+    attack:
+    - T1048
+    card: night_upload
+    name: Upload keluar tidak wajar
+    night_window:
+      end: 05:00
+      start: '22:00'
+    owner_detector: aura
+    params:
+      baseline_period: 7d
+      factor_over_baseline: 10
+      min_bytes_out_bytes: 50000000
+      window: 10m
+    severity:
+      at_night: high
+      default: medium
+    status: provisional
+  POL-02:
+    attack:
+    - T1071
+    card: beaconing
+    name: Koneksi periodik (beaconing)
+    owner_detector: aura
+    params:
+      max_interval: 10m
+      max_interval_cv: 0.2
+      min_connections: 10
+      min_interval: 5s
+      window: 15m
+    severity:
+      default: high
+    status: provisional
+  POL-03:
+    attack:
+    - T1071.004
+    card: dns_smuggling
+    name: Pola DNS tidak wajar
+    owner_detector: aura
+    params:
+      max_queries_per_domain: 100
+      max_txt_ratio_pct: 50
+      min_label_entropy: 3.5
+      min_label_length: 40
+      window: 5m
+    severity:
+      default: high
+    status: provisional
+  POL-04:
+    attack:
+    - T1200
+    card: new_device
+    name: Perangkat baru di zona
+    owner_detector: sabil
+    params:
+      identity:
+      - mac
+      - zone
+      ignore_ipv6_link_local: true
+      known_devices_file: policy/devices.yaml
+    severity:
+      default: medium
+    status: provisional
+  POL-05:
+    name: Alur antar-zona di luar matriks
+    owner_detector: sabil
+    params:
+      count_blocked_attempts: true
+      matrix: zones.yaml#allowed_flows
+    severity:
+      default: high
+    status: provisional
+  POL-06:
+    attack:
+    - T1071
+    name: Cocok dengan threat intel
+    owner_detector: arfa
+    params:
+      cache_dir: intel/.cache
+      cache_max_age: 6h
+      feeds:
+      - lab-local
+      - lab-local-domain
+      - feodotracker
+      local_domain_feed_file: intel/local_domains.txt
+      local_feed_file: intel/local_feed.txt
+    severity:
+      default: high
+    status: provisional
+  POL-07:
+    name: Sensor atau pipeline bermasalah
+    owner_detector: rheza
+    params:
+      max_capture_loss_pct: 1
+      max_disk_used_pct: 80
+      max_log_gap: 5m
+    severity:
+      default: critical
+    status: provisional
+timezone: Asia/Jakarta
+version: 0

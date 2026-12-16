@@ -1,0 +1,16 @@
+### [2026-12-16T20:46:25Z] $ uji/tools/ekspor-alert.sh 2026-12-16T17:40:00Z 2026-12-16T20:45:00Z uji/bukti/SEMUA-alerts.jsonl; jq -r .policy_id uji/bukti/SEMUA-alerts.jsonl | sort | uniq -c; jq -r 'select(.triage==null or .triage.decision==null) | .id' uji/bukti/SEMUA-alerts.jsonl | wc -l
+38 alert -> uji/bukti/SEMUA-alerts.jsonl (rentang 2026-12-16T17:40:00Z .. 2026-12-16T20:45:00Z, diambil 2026-12-16T20:46:25Z)
+      1 POL-01
+      1 POL-02
+      2 POL-03
+      2 POL-04
+     17 POL-05
+     13 POL-06
+      2 POL-07
+0
+[rc=0 selesai 2026-12-16T20:46:25Z]
+
+### [2026-12-16T20:46:25Z] $ .venv/bin/python tools/validate_alerts.py --final uji/bukti/SEMUA-alerts.jsonl | tail -1
+38/38 alert lolos (mode final)
+[rc=0 selesai 2026-12-16T20:46:25Z]
+

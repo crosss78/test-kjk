@@ -1,0 +1,36 @@
+### [2026-12-16T21:44:59Z] $ TZ=Asia/Jakarta date '+%F %T WIB'; date -u '+%F %T UTC'
+2026-12-17 04:44:59 WIB
+2026-12-16 21:44:59 UTC
+[rc=0 selesai 2026-12-16T21:44:59Z]
+
+### [2026-12-16T21:44:59Z] $ sudo ~/fpk-uji/scenarios/dns_smuggling.sh --host office2
+== T-POL03-20261216T214459Z  (dns_smuggling, harapan alert POL-03 dari office2 192.168.10.51) mulai 2026-12-16T21:44:59Z
+query 20/120  21:45:09  contoh: 0800fcd4e4a4553463a9be7e2dfd1c0431b6c3f4301c39490f131f475bc0.20.ec64dc.evil.test
+query 40/120  21:45:20  contoh: 8933cd30c699468b84de5adde7a8be4e356bccc5cf54557df126cbff52be.40.ec64dc.evil.test
+query 60/120  21:45:30  contoh: 6b19bc0d758f4d879dbbba67c730234576635484fd4cab0f56d88469bc47.60.ec64dc.evil.test
+query 80/120  21:45:41  contoh: 358a9da212b7d76bfd65dad4c07332ccc3177898c64329bc10b474ddc2f5.80.ec64dc.evil.test
+query 100/120  21:45:51  contoh: 52f54c13e41641be79541525aff21f0325d11c677d11633ad7e388f4e50a.100.ec64dc.evil.test
+query 120/120  21:46:02  contoh: af3fabaf367c9453f7716594e80ceee8c329acaf18b04480405e5c7229e3.120.ec64dc.evil.test
+query terkirim: 120, mendapat jawaban: 120
+== T-POL03-20261216T214459Z selesai (done) 2026-12-16T21:46:02Z. Baris conn.log/dns.log muncul +-30 dtk setelah koneksi ditutup.
+[rc=0 selesai 2026-12-16T21:46:02Z]
+
+### [2026-12-16T21:46:51Z] $ uji/tools/ekspor-alert.sh 2026-12-16T21:44:00Z now /tmp/claude-1000/s/018274717800/scratchpad/r1b.jsonl >/dev/null; jq -c '{id,ts,policy_id,severity,src_ip,dst_ip,score,m:.evidence.metrics,triage:.triage.decision,prio:.triage.priority,ti:.ti.match}' /tmp/claude-1000/s/018274717800/scratchpad/r1b.jsonl
+{"id":"a-20261216-3427aa3e","ts":"2026-12-16T21:44:59Z","policy_id":"POL-03","severity":"high","src_ip":"172.16.10.53","dst_ip":"203.0.113.66","score":47,"m":{"domain":"evil.test","query_count":2,"suspicious_query_count":2,"txt_query_count":2,"txt_ratio_pct":100.0,"max_label_length":60,"max_label_entropy":3.876,"window_seconds":300},"triage":"TP","prio":"P1","ti":true}
+{"id":"a-20261216-25b20988","ts":"2026-12-16T21:44:59Z","policy_id":"POL-03","severity":"high","src_ip":"192.168.10.51","dst_ip":"172.16.10.53","score":47,"m":{"domain":"evil.test","query_count":1,"suspicious_query_count":1,"txt_query_count":1,"txt_ratio_pct":100.0,"max_label_length":60,"max_label_entropy":3.876,"window_seconds":300},"triage":"TP","prio":"P1","ti":true}
+{"id":"a-20261216-a67ef923","ts":"2026-12-16T21:45:04Z","policy_id":"POL-06","severity":"high","src_ip":"172.16.10.53","dst_ip":"203.0.113.66","score":85,"m":{"connections":20,"dst_ports":[53],"feed":"lab-local","indicator":"203.0.113.66","merged_count":2},"triage":"TP","prio":"P1","ti":true}
+{"id":"a-20261216-285cbd90","ts":"2026-12-16T21:45:14Z","policy_id":"POL-06","severity":"high","src_ip":"192.168.10.51","dst_ip":"172.16.10.53","score":85,"m":{"connections":29,"dst_ports":[53],"feed":"lab-local-domain","indicator":"evil.test","domain":"evil.test","observed_domains":["02e53654957a0dc85848c34b3c168d1e55f22b164d766521c70b8d0e6e9c.26.ec64dc.evil.test","05ca4794b5e5d3dd13afbc500dd0f0d3abbc444d770d2e64e1d82ddc833e.17.ec64dc.evil.test","0800fcd4e4a4553463a9be7e2dfd1c0431b6c3f4301c39490f131f475bc0.20.ec64dc.evil.test","1159af0e6071c7cf21f8e4515bbe451af1c794bfa8525e4c47358ae07e94.16.ec64dc.evil.test","1e556ef502c50f7ce31045d0674b2fcbf022883b42f370a73344ec5549b9.5.ec64dc.evil.test"]},"triage":"TP","prio":"P1","ti":true}
+[rc=0 selesai 2026-12-16T21:46:51Z]
+
+### [2026-12-16T21:47:12Z] $ jq -c 'select(.query|test("evil.test$")) | select(.["id.orig_h"]=="192.168.10.51") | {t:(.ts|todate),bucket5m:((.ts/300|floor)*300|todate),q:.qtype_name}' /var/log/zeek/current/dns.log | head -3; echo '# query pertama 21:44:59 jatuh sendirian di bucket 5 menit 21:40:00-21:45:00 (detektor POL-03 mengelompokkan per bucket = int(ts // 300)); 1 query TXT berlabel panjang = rasio TXT 100% > 50% -> alert. Kode dns_smuggling.py tidak berubah sejak 546451c.'
+{"t":"2026-12-16T21:44:59Z","bucket5m":"2026-12-16T21:40:00Z","q":"TXT"}
+{"t":"2026-12-16T21:45:00Z","bucket5m":"2026-12-16T21:45:00Z","q":"TXT"}
+{"t":"2026-12-16T21:45:00Z","bucket5m":"2026-12-16T21:45:00Z","q":"TXT"}
+# query pertama 21:44:59 jatuh sendirian di bucket 5 menit 21:40:00-21:45:00 (detektor POL-03 mengelompokkan per bucket = int(ts // 300)); 1 query TXT berlabel panjang = rasio TXT 100% > 50% -> alert. Kode dns_smuggling.py tidak berubah sejak 546451c.
+[rc=0 selesai 2026-12-16T21:47:12Z]
+
+### [2026-12-16T21:47:12Z] $ git -C ~/fpk-uji diff --stat 546451c fase4 -- detect/detectors/dns_smuggling.py policy/policy.yaml
+ policy/policy.yaml | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+[rc=0 selesai 2026-12-16T21:47:12Z]
+

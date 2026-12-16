@@ -1,0 +1,61 @@
+### [2026-12-16T20:26:29Z] $ sudo /opt/nfw/lab/cek-namespace.sh | grep -c TERTINGGAL || true; sudo python3 /opt/nfw/sensor/health/sensor_health.py
+0
+{"ok": true, "ts": "2026-12-16T20:26:29Z", "disk_used_pct": 16.25}
+[rc=0 selesai 2026-12-16T20:26:30Z]
+
+### [2026-12-16T20:26:30Z] $ ls -la --time-style=+%H:%M:%S /var/log/nfw/pcap/ | tail -3
+-rw-r--r-- 1 tcpdump tcpdump 100000594 18:30:03 ring.pcap044
+-rw-r--r-- 1 tcpdump tcpdump 100001162 19:50:46 ring.pcap045
+-rw-r--r-- 1 tcpdump tcpdump  19177960 20:26:21 ring.pcap046
+[rc=0 selesai 2026-12-16T20:26:30Z]
+
+### [2026-12-16T20:26:30Z] $ sudo systemctl stop zeek-sensor; systemctl is-active zeek-sensor; date -u +%FT%TZ
+inactive
+2026-12-16T20:26:30Z
+[rc=0 selesai 2026-12-16T20:26:30Z]
+
+### [2026-12-16T20:26:30Z] $ systemctl is-active pcap-ring; sudo ip netns exec office curl -s -o /dev/null -w 'office->web http=%{http_code}\n' http://web/; sleep 2; f=$(ls -t /var/log/nfw/pcap/ring.pcap* | head -1); sudo tcpdump -nn -r $f 'host 192.168.10.50 and host 172.16.10.10 and tcp port 80' 2>/dev/null | tail -3
+active
+office->web http=200
+20:26:30.168569 IP 192.168.10.50.56986 > 172.16.10.10.80: Flags [F.], seq 67, ack 170, win 63, options [nop,nop,TS val 782558618 ecr 2520406002], length 0
+20:26:30.168623 IP 172.16.10.10.80 > 192.168.10.50.56986: Flags [F.], seq 170, ack 68, win 64, options [nop,nop,TS val 2520406002 ecr 782558618], length 0
+20:26:30.168645 IP 192.168.10.50.56986 > 172.16.10.10.80: Flags [.], ack 171, win 63, options [nop,nop,TS val 782558618 ecr 2520406002], length 0
+[rc=0 selesai 2026-12-16T20:26:32Z]
+
+### [2026-12-16T20:26:32Z] $ sleep 75; sudo tail -n 2 /var/log/nfw/health-alerts.jsonl
+{"id": "a-20261216-94e74f3b", "ts": "2026-12-16T20:25:06Z", "policy_id": "POL-07", "detector": "sensor_health", "severity": "critical", "score": 95, "src_ip": null, "dst_ip": null, "src_zone": "unknown", "dst_zone": "unknown", "summary": "Service sensor suricata-sensor tidak aktif (state=inactive)", "evidence": {"zeek_uids": [], "window_start": "2026-12-16T20:24:06Z", "window_end": "2026-12-16T20:25:06Z", "metrics": {"component": "suricata-sensor", "reason": "service_down", "state": "inactive", "pid": 0}, "src_mac": null, "pcap_hint": null}, "attack": [], "ti": null, "triage": null, "response": null}
+{"id": "a-20261216-e487f451", "ts": "2026-12-16T20:27:25Z", "policy_id": "POL-07", "detector": "sensor_health", "severity": "critical", "score": 95, "src_ip": null, "dst_ip": null, "src_zone": "unknown", "dst_zone": "unknown", "summary": "Service sensor zeek-sensor tidak aktif (state=inactive)", "evidence": {"zeek_uids": [], "window_start": "2026-12-16T20:26:25Z", "window_end": "2026-12-16T20:27:25Z", "metrics": {"component": "zeek-sensor", "reason": "service_down", "state": "inactive", "pid": 0}, "src_mac": null, "pcap_hint": null}, "attack": [], "ti": null, "triage": null, "response": null}
+[rc=0 selesai 2026-12-16T20:27:47Z]
+
+### [2026-12-16T20:27:47Z] $ sudo systemctl start zeek-sensor; sleep 5; systemctl is-active zeek-sensor
+active
+[rc=0 selesai 2026-12-16T20:27:59Z]
+
+### [2026-12-16T20:27:59Z] $ sudo python3 /opt/nfw/sensor/health/sensor_health.py
+{"ok": true, "ts": "2026-12-16T20:27:59Z", "disk_used_pct": 16.25}
+[rc=0 selesai 2026-12-16T20:27:59Z]
+
+### [2026-12-16T20:27:59Z] $ systemctl is-active zeek-sensor suricata-sensor pcap-ring netflow-collector netflow-exporter alloy sensor-health.timer
+active
+active
+active
+active
+active
+active
+active
+[rc=0 selesai 2026-12-16T20:27:59Z]
+
+### [2026-12-16T20:27:59Z] $ sudo /opt/nfw/lab/cek-namespace.sh | grep -c TERTINGGAL || true
+0
+[rc=0 selesai 2026-12-16T20:27:59Z]
+
+### [2026-12-16T20:28:27Z] $ uji/tools/ekspor-alert.sh 2026-12-16T20:26:00Z now /tmp/claude-1000/s/701032082114/scratchpad/t4s2.jsonl >/dev/null; jq -c 'select(.policy_id=="POL-07") | {id,ts,severity,component:.evidence.metrics.component,reason:.evidence.metrics.reason,decision:.triage.decision,priority:.triage.priority}' /tmp/claude-1000/s/701032082114/scratchpad/t4s2.jsonl
+{"id":"a-20261216-e487f451","ts":"2026-12-16T20:27:25Z","severity":"critical","component":"zeek-sensor","reason":"service_down","decision":"TP","priority":"P1"}
+[rc=0 selesai 2026-12-16T20:28:27Z]
+
+### [2026-12-16T20:28:27Z] $ sudo /opt/nfw/lab/cek-namespace.sh | grep zeek; tail -n 2 /var/log/zeek/current/conn.log | jq -c '{ts:(.ts|todate),src:.["id.orig_h"],dst:.["id.resp_h"]}'
+sensor | root      184129       00:33 /opt/zeek/bin/zeek -i sens0 local /opt/nfw/sensor/zeek/nfw.zeek
+{"ts":"2026-12-16T20:28:09Z","src":"192.168.10.52","dst":"172.16.10.10"}
+{"ts":"2026-12-16T20:28:09Z","src":"192.168.10.52","dst":"172.16.10.53"}
+[rc=0 selesai 2026-12-16T20:28:27Z]
+
