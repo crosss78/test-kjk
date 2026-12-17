@@ -1,8 +1,0 @@
-ce37e73 policy (milik Aura/Azza): POL-02 max_interval_cv 0.2 -> 0.15 berdasarkan data uji fase 4, dipasang bersama P5 [P6]
-9789999 runner (milik Aura): lookback Loki = jendela deteksi terpanjang di policy, tadinya 5 menit tetap [P5 uji fase 4]
-d990230 POL-01 (milik Aura): riwayat baseline per host disimpan lintas polling di detect/state [P4 uji fase 4]
-1889719 triage (milik Arfa): POL-05 membaca metrics.conn_states dari detektor [P2 uji fase 4]
-518aa27 harness (milik Azza): opsi --until untuk jendela pasif, cocokkan tujuan, POL-06 sebagai deteksi sekunder [P1, P3 uji fase 4]
-f4cd75b fase 3: runner deteksi sebagai service nfw-runner di VM-mgmt + dokumentasi
-546451c Merge pull request #14 from swiftiesbwery/aura/engine
-e810459 runner: TI + triage per alert, baca POL-07 dari nfw-health, now UTC
